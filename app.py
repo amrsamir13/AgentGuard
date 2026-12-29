@@ -5,13 +5,46 @@ from agentguard.core import TOOLS, Denied
 
 st.set_page_config(page_title="AgentGuard", layout="wide")
 st.markdown("""<style>
-.block-container{padding-top:2.5rem}
-.card,.step{background:#131c2e;border:1px solid #22304a;border-radius:10px;padding:14px 18px;margin-bottom:10px}
-.card b{display:block;font-size:1.8rem;color:#67d8ef}
-.step{border-left:4px solid #22b8cf;animation:in .5s both}
-.DENY{border-left-color:#f06a6a}.REQUIRE_HUMAN_APPROVAL{border-left-color:#e8b04b}.ALLOW{border-left-color:#3ecf8e}
-@keyframes in{from{opacity:0;transform:translateY(8px)}}
-.stButton button{border:1px solid #22b8cf;border-radius:8px}
+:root {
+  --ag-bg:#0b0e14; --ag-panel:#121a26; --ag-border:rgba(155,174,205,.14);
+  --ag-text:#eef3fc; --ag-muted:#94a3b8; --ag-blue:#718cff;
+  --ag-cyan:#54d6e8; --ag-green:#43d6a0; --ag-red:#ff7185; --ag-amber:#f5bd62;
+}
+.stApp {background:var(--ag-bg);color:var(--ag-text)}
+[data-testid="stHeader"] {background:rgba(11,14,20,.88)}
+[data-testid="stSidebar"] {background:#0e131d;border-right:1px solid var(--ag-border)}
+.block-container {padding-top:2rem;padding-bottom:3rem;max-width:1480px}
+h1 {font-size:2.05rem!important;font-weight:750!important;letter-spacing:-.04em}
+h2 {font-size:1.32rem!important;font-weight:680!important;letter-spacing:-.025em}
+h3 {font-size:1.05rem!important;font-weight:650!important}
+p,li,label {color:#d5deec}
+[data-testid="stCaptionContainer"] p {color:var(--ag-muted)}
+[data-testid="stMetric"] {background:linear-gradient(145deg,#172131,#111722);border:1px solid var(--ag-border);border-radius:15px;padding:16px 18px;min-height:108px}
+[data-testid="stMetricLabel"] {color:#9eacc1;font-size:.82rem}
+[data-testid="stMetricValue"] {color:#f2f6ff;font-weight:750}
+.card,.step {background:linear-gradient(145deg,#172131,#111722);border:1px solid var(--ag-border);border-radius:14px;padding:16px 19px;margin-bottom:11px}
+.card b {display:block;font-size:1.8rem;color:#8ba4ff}
+.step {border-left:3px solid var(--ag-blue)}
+.step.DENY {border-left-color:var(--ag-red)}
+.step.ALLOW {border-left-color:var(--ag-green)}
+.step.REQUIRE_HUMAN_APPROVAL {border-left-color:var(--ag-amber)}
+.stButton button,.stDownloadButton button {border:1px solid rgba(113,140,255,.42);border-radius:10px;background:rgba(113,140,255,.12);color:#edf2ff;font-weight:650;min-height:2.5rem}
+.stButton button:hover,.stDownloadButton button:hover {border-color:#91a5ff;background:rgba(113,140,255,.2);color:white}
+button[kind="primary"] {background:linear-gradient(105deg,#617bff,#397fcf)!important;border:0!important;color:white!important}
+[data-baseweb="select"]>div,[data-baseweb="input"]>div {background:#111925;border-color:var(--ag-border);border-radius:10px}
+[data-testid="stDataFrame"] {border:1px solid var(--ag-border);border-radius:12px;overflow:hidden}
+.ag-brand {display:flex;align-items:center;gap:11px;padding:7px 4px 17px}
+.ag-mark {display:flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:12px;color:white;font-size:19px;font-weight:800;background:linear-gradient(135deg,#627dff,#39c9df);box-shadow:0 8px 28px rgba(81,125,255,.22)}
+.ag-brand-name {color:#f4f7ff;font-size:1rem;font-weight:800;letter-spacing:.09em}
+.ag-brand-sub {color:#8795aa;font-size:.68rem;margin-top:2px;letter-spacing:.08em}
+.ag-eyebrow {color:#8495b2;text-transform:uppercase;letter-spacing:.13em;font-size:.68rem;font-weight:750;margin-bottom:7px}
+.ag-lead {color:#9eacc1;font-size:.94rem;line-height:1.55;max-width:900px;margin-bottom:18px}
+.ag-note {background:#121a26;border:1px solid var(--ag-border);border-radius:14px;padding:15px 18px;margin:9px 0 15px;color:#aab8cc;line-height:1.5}
+.ag-note b {color:#eff4ff}
+.ag-chip {display:inline-flex;align-items:center;gap:6px;border:1px solid var(--ag-border);border-radius:999px;padding:4px 9px;color:#c7d2e3;font-size:.71rem;font-weight:700;background:rgba(255,255,255,.025);margin-right:6px}
+.ag-dot {width:7px;height:7px;border-radius:50%;display:inline-block}
+hr {border-color:var(--ag-border)}
+#MainMenu,footer {visibility:hidden}
 </style>""", unsafe_allow_html=True)
 g = demo.guard()
 E = demo.events(g)
@@ -32,14 +65,47 @@ def chart(fig):
 blocked = [e for e in E if e["decision"] != "ALLOW"]
 intact = g.verify(demo.ANCHOR.read_text())
 
-PAGES = ["Executive Overview", "Agent Inventory", "Identity & Access", "Tool Registry", "Delegation Management",
-         "Attack Simulation Lab", "Runtime Security", "AI Governance Center", "Risk Register", "Audit & Evidence", "Guided Demo"]
-st.sidebar.markdown("## AGENTGUARD\nAI Agent Security & Governance Control Plane")
-page = st.sidebar.radio("Navigation", PAGES, label_visibility="collapsed")
-if st.sidebar.button("Reset demo data"):
-    demo.reset(); st.rerun()
-st.sidebar.caption("Fictional data. Local prototype: no user authentication.")
+NAV = {
+    "Overview": ["Executive Overview"],
+    "Agents & Access": ["Agent Inventory", "Identity & Access", "Tool Registry", "Delegation Management"],
+    "Security Center": ["Attack Simulation Lab", "Runtime Security"],
+    "Governance": ["AI Governance Center", "Risk Register"],
+    "Audit Center": ["Audit & Evidence"],
+    "Guided Demo": ["Guided Demo"],
+}
+PAGE_DESCRIPTIONS = {
+    "Executive Overview": "See the agents in this demo, their access posture, and the latest policy decisions.",
+    "Agent Inventory": "The register of fictional AI agents, their owners, lifecycle status and risk.",
+    "Identity & Access": "Review which agents have permission to call specific tools, and whether those grants remain valid.",
+    "Tool Registry": "See the actions agents can request and which actions require human approval.",
+    "Delegation Management": "Review and manage permissions temporarily passed from one agent to another.",
+    "Attack Simulation Lab": "Run controlled scenarios against the actual local authorization engine and inspect its decisions.",
+    "Runtime Security": "Review requests that were denied or held for approval. These are policy events, not confirmed incidents.",
+    "AI Governance Center": "See how selected governance objectives map to controls demonstrated by this prototype.",
+    "Risk Register": "Review fictional risks relevant to AI agents and the current prototype's treatment of them.",
+    "Audit & Evidence": "Inspect recorded decisions and verify the local hash chain.",
+    "Guided Demo": "A short walkthrough explaining the product and its security model in plain language.",
+}
+with st.sidebar:
+    st.markdown(
+        '<div class="ag-brand"><div class="ag-mark">A</div><div><div class="ag-brand-name">AGENTGUARD</div><div class="ag-brand-sub">AI AGENT SECURITY</div></div></div>',
+        unsafe_allow_html=True,
+    )
+    st.caption("CONTROL PLANE")
+    group = st.radio("WORKSPACE", list(NAV))
+    page = NAV[group][0]
+    if len(NAV[group]) > 1:
+        page = st.radio("SECTION", NAV[group])
+    st.divider()
+    st.markdown('<span class="ag-chip"><span class="ag-dot" style="background:#54d6e8"></span>LOCAL DEMO</span>', unsafe_allow_html=True)
+    st.caption("Fictional data · Single local user")
+    if st.button("↻  Reset demo data", use_container_width=True):
+        demo.reset()
+        st.rerun()
+    st.caption("Prototype only. No human authentication or production integrations.")
+st.markdown('<div class="ag-eyebrow">AGENTGUARD / ' + page.upper().replace("&", "AND") + '</div>', unsafe_allow_html=True)
 st.title(page)
+st.markdown('<div class="ag-lead">' + PAGE_DESCRIPTIONS[page] + '</div>', unsafe_allow_html=True)
 
 if page == "Executive Overview":
     A = agents()
