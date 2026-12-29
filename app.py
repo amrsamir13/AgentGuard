@@ -6,44 +6,47 @@ from agentguard.core import TOOLS, Denied
 st.set_page_config(page_title="AgentGuard", layout="wide")
 st.markdown("""<style>
 :root {
-  --ag-bg:#0b0e14; --ag-panel:#121a26; --ag-border:rgba(155,174,205,.14);
-  --ag-text:#eef3fc; --ag-muted:#94a3b8; --ag-blue:#718cff;
-  --ag-cyan:#54d6e8; --ag-green:#43d6a0; --ag-red:#ff7185; --ag-amber:#f5bd62;
+  --ag-bg:#f5f6f4; --ag-panel:#ffffff; --ag-border:#e4e7e3;
+  --ag-text:#202824; --ag-muted:#68736d; --ag-accent:#386b5b;
+  --ag-green:#287653; --ag-red:#b54747; --ag-amber:#95651d;
 }
 .stApp {background:var(--ag-bg);color:var(--ag-text)}
-[data-testid="stHeader"] {background:rgba(11,14,20,.88)}
-[data-testid="stSidebar"] {background:#0e131d;border-right:1px solid var(--ag-border)}
-.block-container {padding-top:2rem;padding-bottom:3rem;max-width:1480px}
-h1 {font-size:2.05rem!important;font-weight:750!important;letter-spacing:-.04em}
-h2 {font-size:1.32rem!important;font-weight:680!important;letter-spacing:-.025em}
-h3 {font-size:1.05rem!important;font-weight:650!important}
-p,li,label {color:#d5deec}
+[data-testid="stHeader"] {background:rgba(245,246,244,.96)}
+[data-testid="stSidebar"] {background:#ffffff;border-right:1px solid var(--ag-border)}
+.block-container {padding-top:2.2rem;padding-bottom:3rem;max-width:1440px}
+h1 {font-size:1.9rem!important;font-weight:650!important;letter-spacing:-.035em;color:#202824}
+h2 {font-size:1.22rem!important;font-weight:650!important;letter-spacing:-.02em;color:#27332d}
+h3 {font-size:1.02rem!important;font-weight:650!important;color:#27332d}
+p,li,label {color:#3e4943}
 [data-testid="stCaptionContainer"] p {color:var(--ag-muted)}
-[data-testid="stMetric"] {background:linear-gradient(145deg,#172131,#111722);border:1px solid var(--ag-border);border-radius:15px;padding:16px 18px;min-height:108px}
-[data-testid="stMetricLabel"] {color:#9eacc1;font-size:.82rem}
-[data-testid="stMetricValue"] {color:#f2f6ff;font-weight:750}
-.card,.step {background:linear-gradient(145deg,#172131,#111722);border:1px solid var(--ag-border);border-radius:14px;padding:16px 19px;margin-bottom:11px}
-.card b {display:block;font-size:1.8rem;color:#8ba4ff}
-.step {border-left:3px solid var(--ag-blue)}
+[data-testid="stMetric"] {background:#fff;border:1px solid var(--ag-border);border-radius:8px;padding:15px 17px;min-height:100px;box-shadow:none}
+[data-testid="stMetricLabel"] {color:#68736d;font-size:.8rem}
+[data-testid="stMetricValue"] {color:#202824;font-weight:650}
+.card,.step {background:#fff;border:1px solid var(--ag-border);border-radius:8px;padding:16px 18px;margin-bottom:10px;box-shadow:none}
+.card b {display:block;font-size:1.55rem;color:var(--ag-accent)}
+.step {border-left:3px solid #aab7af}
 .step.DENY {border-left-color:var(--ag-red)}
 .step.ALLOW {border-left-color:var(--ag-green)}
 .step.REQUIRE_HUMAN_APPROVAL {border-left-color:var(--ag-amber)}
-.stButton button,.stDownloadButton button {border:1px solid rgba(113,140,255,.42);border-radius:10px;background:rgba(113,140,255,.12);color:#edf2ff;font-weight:650;min-height:2.5rem}
-.stButton button:hover,.stDownloadButton button:hover {border-color:#91a5ff;background:rgba(113,140,255,.2);color:white}
-button[kind="primary"] {background:linear-gradient(105deg,#617bff,#397fcf)!important;border:0!important;color:white!important}
-[data-baseweb="select"]>div,[data-baseweb="input"]>div {background:#111925;border-color:var(--ag-border);border-radius:10px}
-[data-testid="stDataFrame"] {border:1px solid var(--ag-border);border-radius:12px;overflow:hidden}
+.stButton button,.stDownloadButton button {border:1px solid #cbd4ce;border-radius:6px;background:#fff;color:#27332d;font-weight:600;min-height:2.35rem;box-shadow:none}
+.stButton button:hover,.stDownloadButton button:hover {border-color:#789889;background:#f2f6f3;color:#203b30}
+button[kind="primary"] {background:#386b5b!important;border:1px solid #386b5b!important;color:white!important}
+[data-baseweb="select"]>div,[data-baseweb="input"]>div {background:#fff;border-color:#d8ded9;border-radius:6px}
+[data-testid="stDataFrame"] {border:1px solid var(--ag-border);border-radius:7px;overflow:hidden}
 .ag-brand {display:flex;align-items:center;gap:11px;padding:7px 4px 17px}
-.ag-mark {display:flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:12px;color:white;font-size:19px;font-weight:800;background:linear-gradient(135deg,#627dff,#39c9df);box-shadow:0 8px 28px rgba(81,125,255,.22)}
-.ag-brand-name {color:#f4f7ff;font-size:1rem;font-weight:800;letter-spacing:.09em}
-.ag-brand-sub {color:#8795aa;font-size:.68rem;margin-top:2px;letter-spacing:.08em}
-.ag-eyebrow {color:#8495b2;text-transform:uppercase;letter-spacing:.13em;font-size:.68rem;font-weight:750;margin-bottom:7px}
-.ag-lead {color:#9eacc1;font-size:.94rem;line-height:1.55;max-width:900px;margin-bottom:18px}
-.ag-note {background:#121a26;border:1px solid var(--ag-border);border-radius:14px;padding:15px 18px;margin:9px 0 15px;color:#aab8cc;line-height:1.5}
-.ag-note b {color:#eff4ff}
-.ag-chip {display:inline-flex;align-items:center;gap:6px;border:1px solid var(--ag-border);border-radius:999px;padding:4px 9px;color:#c7d2e3;font-size:.71rem;font-weight:700;background:rgba(255,255,255,.025);margin-right:6px}
+.ag-mark {display:flex;align-items:center;justify-content:center;width:34px;height:34px;border:1px solid #d5dfd8;border-radius:6px;color:#386b5b;font-size:16px;font-weight:750;background:#f2f6f3;box-shadow:none}
+.ag-brand-name {color:#202824;font-size:.96rem;font-weight:750;letter-spacing:.045em}
+.ag-brand-sub {color:#758078;font-size:.66rem;margin-top:2px;letter-spacing:.07em}
+.ag-eyebrow {color:#68766e;text-transform:uppercase;letter-spacing:.09em;font-size:.66rem;font-weight:700;margin-bottom:8px}
+.ag-lead {color:#68736d;font-size:.91rem;line-height:1.55;max-width:900px;margin-bottom:20px}
+.ag-note {background:#fff;border:1px solid var(--ag-border);border-radius:8px;padding:15px 18px;margin:9px 0 15px;color:#59665f;line-height:1.5}
+.ag-note b {color:#27332d}
+.ag-chip {display:inline-flex;align-items:center;gap:6px;border:1px solid #dce3de;border-radius:4px;padding:4px 8px;color:#536159;font-size:.69rem;font-weight:650;background:#f8faf8;margin-right:6px}
 .ag-dot {width:7px;height:7px;border-radius:50%;display:inline-block}
 hr {border-color:var(--ag-border)}
+[data-testid="stRadio"] label {font-size:.9rem}
+[data-testid="stRadio"] > div {gap:3px}
+[data-testid="stRadio"] label:has(input:checked) {color:#285844;font-weight:650}
 #MainMenu,footer {visibility:hidden}
 </style>""", unsafe_allow_html=True)
 g = demo.guard()
@@ -60,7 +63,7 @@ def grants():
                  delegated=bool(p), state=g._chain_problem(i) or "valid", id=i)
             for i, a, t, x, p in g.db.execute("SELECT id,agent,tool,expires,parent FROM grants")]
 def chart(fig):
-    fig.update_layout(template="plotly_dark", paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", height=300)
+    fig.update_layout(template="plotly_white", paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", height=300)
     st.plotly_chart(fig, width="stretch")
 blocked = [e for e in E if e["decision"] != "ALLOW"]
 intact = g.verify(demo.ANCHOR.read_text())
@@ -97,7 +100,7 @@ with st.sidebar:
     if len(NAV[group]) > 1:
         page = st.radio("SECTION", NAV[group])
     st.divider()
-    st.markdown('<span class="ag-chip"><span class="ag-dot" style="background:#54d6e8"></span>LOCAL DEMO</span>', unsafe_allow_html=True)
+    st.markdown('<span class="ag-chip"><span class="ag-dot" style="background:#43836b"></span>LOCAL DEMO</span>', unsafe_allow_html=True)
     st.caption("Fictional data · Single local user")
     if st.button("↻  Reset demo data", use_container_width=True):
         demo.reset()
