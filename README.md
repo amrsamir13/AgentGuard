@@ -20,12 +20,13 @@ The original demo bundle is currently stored in the repository as `agentguard-de
 
 ```bash
 unzip -o agentguard-demo.zip
+cp app.py agentguard/app.py
 cd agentguard
 python -m pip install -r requirements.txt
 python -m streamlit run app.py
 ```
 
-Open the local Streamlit URL printed in the terminal. In GitHub Codespaces, open the forwarded port shown for Streamlit (normally 8501).
+The `cp` step puts the redesigned root-level interface into the extracted project folder, where the demo module and security-core package live. Open the local Streamlit URL printed in the terminal. In GitHub Codespaces, open the forwarded port shown for Streamlit (normally 8501).
 
 Run the test suite from the extracted project directory:
 
