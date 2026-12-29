@@ -110,23 +110,30 @@ st.markdown('<div class="ag-lead">' + PAGE_DESCRIPTIONS[page] + '</div>', unsafe
 if page == "Executive Overview":
     A = agents()
     pending = g.q("SELECT COUNT(*) FROM approvals WHERE status='PENDING'")[0]
-    cards = [("Registered agents", len(A)), ("Active agents", sum(a["status"] == "ACTIVE" for a in A)),
-             ("Denied requests", sum(e["decision"] == "DENY" for e in E)), ("Security events", len(blocked)),
-             ("High-risk agents", sum(a["risk"] == "High" for a in A)), ("Pending approvals", pending),
-             ("Open findings", len({(e["target"], e["policy"]) for e in blocked})), ("Audit chain", "Intact" if intact else "BROKEN")]
-    for row in (cards[:4], cards[4:]):
-        for c, (label, v) in zip(st.columns(4), row):
-            c.markdown(f'<div class="card">{label}<b>{v}</b></div>', unsafe_allow_html=True)
-    df = pd.DataFrame(E)
-    l, r = st.columns(2)
-    with l: chart(px.histogram(df, x="actor", title="Activity by actor"))
-    with r: chart(px.pie(df, names="decision", hole=.65, title="Audit decisions"))
-    with l: chart(px.histogram(pd.DataFrame(A), x="risk", title="Risk distribution"))
-    with r:
-        st.subheader("Agent risk ranking")
-        table(sorted([dict(agent=a["agent"], risk=a["risk"], blocked=sum(e["actor"] == a["agent"] for e in blocked)) for a in A],
-              key=lambda x: (["High", "Medium", "Low"].index(x["risk"]), -x["blocked"])))
-    st.subheader("Recent security events"); table(blocked[::-1][:5])
+    denied = sum(e["decision"] == "DENY" for e in E)
+    active = sum(a["status"] == "ACTIVE" for a in A)
+
+    metrics = [
+        ("Registered agents", len(A)),
+        ("Active agents", active),
+        ("Denied requests", denied),
+        ("Pending approvals", pending),
+    ]
+    cols = st.columns(4)
+    for col, (label, value) in zip(cols, metrics):
+        col.metric(label, value)
+
+    left, right = st.columns([1, 1.35])
+    with left:
+        st.subheader("Authorization decisions")
+        if E:
+            chart(px.pie(pd.DataFrame(E), names="decision", hole=.68))
+        else:
+            st.info("No decisions recorded yet.")
+    with right:
+        st.subheader("Recent security events")
+        table(blocked[::-1][:6])
+    st.caption("All figures are calculated from the local demo database. They describe this fictional test environment, not a live enterprise deployment.")
 
 elif page == "Agent Inventory":
     A = agents()
