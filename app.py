@@ -237,11 +237,36 @@ elif page == "Audit & Evidence":
         st.json(st.selectbox("Event details", rows, format_func=lambda e: f'#{e["seq"]} {e["action"]} {e["decision"]}'))
 
 else:
-    for i, (t, d) in enumerate([
-        ("Meet the enterprise (30s)", "Agent Inventory: six agents, owners, risk, one already suspended."),
-        ("Identity and permissions (30s)", "Identity & Access and Tool Registry: deny by default."),
-        ("Unauthorized access (60s)", "Attack Simulation Lab: run Unauthorized HR access."),
-        ("The decision (30s)", "Walk the timeline and reason: the tool never executed."),
-        ("Evidence (45s)", "Audit & Evidence: open the event, run the tamper test."),
-        ("Governance (45s)", "Governance Center and Risk Register: say what is not implemented.")], 1):
-        st.markdown(f'<div class="step"><b>{i}. {t}</b><br>{d}</div>', unsafe_allow_html=True)
+    st.markdown(
+        '<div class="ag-note"><b>The simple idea:</b> an AI agent asks to use a tool. AgentGuard checks whether that specific agent is allowed to perform that specific action. It then records the decision.</div>',
+        unsafe_allow_html=True,
+    )
+    steps = [
+        ("Meet the agents", "An agent is a software identity used by an AI application. The inventory shows six fictional agents, their owners and whether each one is active or suspended.", "Agent Inventory"),
+        ("Understand permissions", "A tool is an action, such as reading a finance report. A grant is permission for one agent to use one tool. Having an identity does not automatically give an agent access.", "Identity & Access"),
+        ("Try an unauthorized request", "Run the Unauthorized HR access scenario. A finance agent asks to read HR salary data even though it has no grant for that tool.", "Attack Simulation Lab"),
+        ("Read the decision", "The security core checks the agent's identity, lifecycle status, tool and permission. It returns DENY when the required grant is missing. The protected tool is not executed by this simulation.", "Attack Simulation Lab"),
+        ("Find the evidence", "The audit event records the request and the policy decision. The tamper test edits a disposable copy to show whether the hash chain detects a changed record.", "Audit & Evidence"),
+        ("Understand the limits", "The governance mapping is illustrative. Human approvers are simulated, the data is fictional, and the local hash chain is tamper-evident rather than immutable.", "AI Governance Center"),
+    ]
+    for i, (title, explanation, destination) in enumerate(steps, 1):
+        st.markdown(
+            f'<div class="step"><div style="display:flex;gap:13px;align-items:flex-start">'
+            f'<div class="ag-mark" style="width:30px;height:30px;min-width:30px;font-size:.78rem">{i}</div>'
+            f'<div><b style="color:#edf2fb">{html.escape(title)}</b>'
+            f'<div style="color:#9eacc1;font-size:.88rem;line-height:1.5;margin-top:4px">{html.escape(explanation)}</div>'
+            f'<div class="ag-eyebrow" style="margin-top:9px">NEXT: {html.escape(destination)}</div></div></div></div>',
+            unsafe_allow_html=True,
+        )
+    st.markdown("#### What AgentGuard demonstrates")
+    st.markdown(
+        """
+        - **Identity:** each agent has its own registered identity.
+        - **Least privilege:** an agent needs a grant for the tool it requests.
+        - **Lifecycle enforcement:** a suspended agent cannot continue using its permissions.
+        - **Delegation checks:** delegated permissions are validated through their chain and expiry.
+        - **Human approval:** sensitive actions can be held for a simulated human decision.
+        - **Audit evidence:** decisions are written to a hash-chained local log.
+        """
+    )
+    st.caption("Portfolio prototype only. It is not connected to live AI agents, company systems or production identity providers.")
